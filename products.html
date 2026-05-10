@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cursos | MoneyMatch</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            900: '#14532d',
+                            950: '#052e16',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <style>
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-brand-500 selection:text-white">
+
+    <!-- Navegación -->
+    <nav class="fixed w-full z-50 transition-all duration-300 glass shadow-sm" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <a href="index.html" class="flex-shrink-0 flex items-center gap-2 cursor-pointer">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white shadow-lg shadow-brand-500/30">
+                        <i class="fa-solid fa-chart-line text-xl"></i>
+                    </div>
+                    <span class="font-bold text-2xl tracking-tight text-slate-900">Money<span class="text-brand-600">Match</span></span>
+                </a>
+
+                <!-- Menú Escritorio -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="text-slate-600 hover:text-brand-600 font-medium transition-colors">Inicio</a>
+                    <a href="products.html" class="text-brand-600 font-medium transition-colors">Cursos</a>
+                    <a href="#" class="text-slate-600 hover:text-brand-600 font-medium transition-colors">Nosotros</a>
+                </div>
+
+                <!-- Carrito -->
+                <div class="flex items-center space-x-4">
+                    <a href="checkout.html" class="relative text-slate-600 hover:text-brand-600 transition-colors p-2">
+                        <i class="fa-solid fa-cart-shopping text-xl"></i>
+                        <span id="cart-badge" class="absolute top-0 right-0 -mt-1 -mr-1 bg-brand-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full shadow-sm hidden">0</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header de Página -->
+    <div class="bg-slate-900 text-white pt-32 pb-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-4xl md:text-5xl font-extrabold mb-4">Catálogo de Cursos</h1>
+            <p class="text-slate-400 max-w-2xl mx-auto text-lg">Descubre nuestras masterclasses premium diseñadas para llevar tus habilidades financieras al siguiente nivel.</p>
+        </div>
+    </div>
+
+    <!-- Contenido Principal -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <!-- Filtros -->
+        <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+            <div class="flex gap-2 overflow-x-auto w-full md:w-auto pb-2">
+                <button class="px-4 py-2 rounded-full bg-slate-900 text-white font-medium text-sm whitespace-nowrap">Todos</button>
+                <button class="px-4 py-2 rounded-full bg-white text-slate-600 border border-slate-200 hover:border-slate-300 font-medium text-sm transition-colors whitespace-nowrap">Trading</button>
+                <button class="px-4 py-2 rounded-full bg-white text-slate-600 border border-slate-200 hover:border-slate-300 font-medium text-sm transition-colors whitespace-nowrap">Inversión a Largo Plazo</button>
+                <button class="px-4 py-2 rounded-full bg-white text-slate-600 border border-slate-200 hover:border-slate-300 font-medium text-sm transition-colors whitespace-nowrap">Criptomonedas</button>
+            </div>
+            <div class="relative w-full md:w-64">
+                <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input type="text" placeholder="Buscar cursos..." class="w-full pl-10 pr-4 py-2 rounded-full border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent text-sm">
+            </div>
+        </div>
+
+        <!-- Grid de Productos -->
+        <div id="products-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Loading State -->
+            <div class="col-span-full py-20 text-center text-slate-500" id="loading-state">
+                <i class="fa-solid fa-spinner fa-spin text-4xl mb-4 text-brand-500"></i>
+                <p>Cargando cursos...</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="js/supabase-config.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        const MOCK_PRODUCTS = [
+            {
+                id: '1',
+                title: 'Masterclass de Trading Intradiario',
+                description: 'Aprende las estrategias exactas utilizadas por traders institucionales para operar el S&P 500 diariamente.',
+                price: 299.99,
+                instructor: 'Carlos Mendoza',
+                level: 'Avanzado',
+                image: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: '2',
+                title: 'Inversión Pasiva y ETFs',
+                description: 'Construye un portafolio robusto para tu retiro usando fondos indexados y la magia del interés compuesto.',
+                price: 149.99,
+                instructor: 'Laura Silva',
+                level: 'Principiante',
+                image: 'https://images.unsplash.com/photo-1579532537598-459ecdaf39cc?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: '3',
+                title: 'DeFi & Cripto Avanzado',
+                description: 'Domina las finanzas descentralizadas, el yield farming y el análisis on-chain de criptomonedas.',
+                price: 199.99,
+                instructor: 'Alex Rivera',
+                level: 'Intermedio',
+                image: 'https://images.unsplash.com/photo-1621504450181-5d356f61d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
+            }
+        ];
+
+        async function fetchProducts() {
+            const grid = document.getElementById('products-grid');
+            
+            try {
+                // Intentar buscar en Supabase
+                const { data, error } = await supabase.from('products').select('*');
+                
+                if (error) throw error;
+                
+                if (data && data.length > 0) {
+                    renderProducts(data, grid);
+                } else {
+                    // Fallback a Mock si la tabla está vacía
+                    renderProducts(MOCK_PRODUCTS, grid);
+                }
+            } catch (err) {
+                console.log('No se pudo cargar desde Supabase, usando datos de prueba.', err.message);
+                renderProducts(MOCK_PRODUCTS, grid);
+            }
+        }
+
+        function renderProducts(products, container) {
+            container.innerHTML = '';
+            
+            products.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-3xl overflow-hidden shadow-sm border border-slate-100 hover:shadow-xl transition-all duration-300 group flex flex-col';
+                
+                card.innerHTML = `
+                    <div class="relative h-48 overflow-hidden">
+                        <img src="${product.image || 'https://via.placeholder.com/800x400?text=Curso'}" alt="${product.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur text-xs font-bold px-3 py-1 rounded-full text-slate-800">
+                            ${product.level || 'Todos'}
+                        </div>
+                    </div>
+                    <div class="p-6 flex flex-col flex-grow">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-xl font-bold text-slate-900 leading-tight">${product.title}</h3>
+                        </div>
+                        <p class="text-sm text-slate-500 mb-4 flex-grow">${product.description}</p>
+                        <div class="flex items-center gap-2 mb-6">
+                            <div class="w-6 h-6 rounded-full bg-brand-100 flex items-center justify-center text-brand-600 text-xs">
+                                <i class="fa-solid fa-user"></i>
+                            </div>
+                            <span class="text-xs font-medium text-slate-600">${product.instructor || 'Instructor Verificado'}</span>
+                        </div>
+                        <div class="flex items-center justify-between mt-auto pt-4 border-t border-slate-100">
+                            <span class="text-2xl font-black text-slate-900">$${product.price}</span>
+                            <button onclick='handleAddToCart(${JSON.stringify(product).replace(/'/g, "&apos;")})' class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 hover:bg-brand-600 hover:text-white transition-colors flex items-center justify-center group-hover:w-full group-hover:px-4 relative overflow-hidden group/btn">
+                                <i class="fa-solid fa-plus absolute group-hover/btn:opacity-0 transition-opacity"></i>
+                                <span class="opacity-0 group-hover/btn:opacity-100 font-semibold text-sm whitespace-nowrap transition-opacity absolute">Agregar al Carrito</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function handleAddToCart(product) {
+            addToCart(product);
+        }
+
+        document.addEventListener('DOMContentLoaded', fetchProducts);
+    </script>
+</body>
+</html>
